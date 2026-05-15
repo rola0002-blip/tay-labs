@@ -1,0 +1,1626 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>TAY LABS — 2D Nanomaterials Research Group</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0A0A0B;
+    --bg-2: #111114;
+    --bg-3: #17171B;
+    --line: #2A2A2F;
+    --line-2: #3A3A40;
+    --fg: #F5F5F2;
+    --fg-dim: #9A9A98;
+    --fg-mute: #6A6A68;
+    --accent: oklch(0.78 0.16 65);
+    --accent-deep: oklch(0.62 0.16 55);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); }
+  body {
+    font-family: 'Inter', -apple-system, system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  ::selection { background: var(--accent); color: #000; }
+  a { color: inherit; text-decoration: none; }
+
+  .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+  .uppercase { text-transform: uppercase; letter-spacing: 0.12em; }
+  .hairline { border: 0; border-top: 1px solid var(--line); margin: 0; }
+
+  /* ============ NAV ============ */
+  nav.top {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 22px 40px;
+    background: linear-gradient(to bottom, rgba(10,10,11,0.85), rgba(10,10,11,0));
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .brand {
+    display: flex; align-items: center; gap: 12px;
+    font-family: 'Inter'; font-weight: 800; letter-spacing: 0.2em;
+    font-size: 14px; text-transform: uppercase;
+  }
+  .brand-mark {
+    width: 22px; height: 22px;
+    background: var(--fg);
+    clip-path: polygon(0 0, 100% 0, 100% 35%, 60% 35%, 60% 100%, 40% 100%, 40% 35%, 0 35%);
+  }
+  nav.top ul {
+    display: flex; gap: 36px; margin: 0; padding: 0; list-style: none;
+    font-size: 12px; text-transform: uppercase; letter-spacing: 0.18em; font-weight: 500;
+  }
+  nav.top ul a { color: var(--fg-dim); transition: color 0.2s; }
+  nav.top ul a:hover { color: var(--fg); }
+  .nav-cta {
+    font-size: 12px; text-transform: uppercase; letter-spacing: 0.18em; font-weight: 500;
+    padding: 10px 18px; border: 1px solid var(--fg); color: var(--fg);
+    transition: all 0.2s;
+  }
+  .nav-cta:hover { background: var(--fg); color: var(--bg); }
+
+  /* ============ HERO ============ */
+  .hero {
+    position: relative; height: 100vh; min-height: 760px;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 0 40px 64px;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse at 70% 40%, rgba(217,165,80,0.18), transparent 55%),
+      radial-gradient(ellipse at 20% 80%, rgba(80,80,90,0.25), transparent 60%),
+      var(--bg);
+  }
+  /* Hex / lattice backdrop */
+  .lattice {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(60deg, var(--line) 1px, transparent 1px),
+      linear-gradient(-60deg, var(--line) 1px, transparent 1px),
+      linear-gradient(0deg, var(--line) 1px, transparent 1px);
+    background-size: 80px 138px;
+    opacity: 0.18;
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+  }
+  .hero-image-placeholder {
+    position: absolute; right: 0; top: 0; bottom: 0; width: 60%;
+    background-image: url('assets/hrtem.png');
+    background-size: cover;
+    background-position: center;
+    mask-image: linear-gradient(to left, black 55%, transparent 100%), radial-gradient(ellipse at 70% 50%, black 40%, transparent 80%);
+    -webkit-mask-image: linear-gradient(to left, black 55%, transparent 100%), radial-gradient(ellipse at 70% 50%, black 40%, transparent 80%);
+    mask-composite: intersect;
+    -webkit-mask-composite: source-in;
+    filter: contrast(1.15) brightness(0.85) sepia(0.15) hue-rotate(-10deg);
+    opacity: 0.9;
+  }
+  .hero-image-placeholder::before {
+    content: "";
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(90deg, var(--bg) 0%, transparent 35%),
+      radial-gradient(ellipse at 70% 50%, transparent 30%, rgba(10,10,11,0.5) 80%);
+    pointer-events: none;
+  }
+  .hero-image-placeholder::after {
+    content: "// HRTEM — 2D LATTICE · 0.5 nm";
+    position: absolute; bottom: 24px; right: 32px;
+    font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    color: var(--fg-dim); letter-spacing: 0.1em;
+    z-index: 1;
+  }
+  .hero-meta {
+    position: relative;
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 32px;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    color: var(--fg-dim); letter-spacing: 0.1em;
+  }
+  .hero-meta .left, .hero-meta .right { display: flex; gap: 32px; }
+  .hero-meta .label { color: var(--fg-mute); }
+  .hero-meta .val { color: var(--fg); margin-left: 8px; }
+  .hero-content { position: relative; max-width: 1100px; }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.18em;
+    color: var(--accent); margin-bottom: 28px;
+  }
+  .hero-tag::before {
+    content: ""; width: 28px; height: 1px; background: var(--accent);
+  }
+  .hero h1 {
+    margin: 0; font-weight: 300; font-size: clamp(48px, 7vw, 104px);
+    line-height: 0.96; letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  .hero h1 b { font-weight: 700; }
+  .hero h1 i { font-style: normal; color: var(--accent); font-weight: 400; }
+  .hero-sub {
+    margin-top: 28px; max-width: 640px; font-size: 17px; line-height: 1.55;
+    color: var(--fg-dim); font-weight: 300;
+  }
+  .scroll-hint {
+    position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%);
+    font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    color: var(--fg-mute); letter-spacing: 0.2em; text-transform: uppercase;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+  }
+  .scroll-hint::after {
+    content: ""; width: 1px; height: 36px;
+    background: linear-gradient(to bottom, var(--fg-mute), transparent);
+  }
+
+  /* ============ SECTION SHELL ============ */
+  section { position: relative; padding: 140px 40px; }
+  .section-head {
+    display: grid; grid-template-columns: 200px 1fr; gap: 80px;
+    margin-bottom: 80px; align-items: start;
+  }
+  .section-num {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    color: var(--fg-mute); text-transform: uppercase; letter-spacing: 0.2em;
+    border-top: 1px solid var(--line); padding-top: 16px;
+  }
+  .section-num b { color: var(--accent); font-weight: 500; }
+  .section-title {
+    font-size: clamp(36px, 5vw, 64px); font-weight: 300; line-height: 1.05;
+    letter-spacing: -0.02em; margin: 0; max-width: 900px;
+  }
+  .section-title b { font-weight: 600; }
+  .section-lead {
+    margin-top: 28px; font-size: 18px; line-height: 1.6;
+    color: var(--fg-dim); font-weight: 300; max-width: 780px;
+  }
+
+  /* ============ MISSION STRIP ============ */
+  .mission {
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    padding: 100px 40px;
+  }
+  .mission-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 0;
+  }
+  .stat {
+    padding: 0 32px; border-left: 1px solid var(--line);
+  }
+  .stat:first-child { border-left: 0; padding-left: 0; }
+  .stat-num {
+    font-size: 56px; font-weight: 200; line-height: 1; letter-spacing: -0.03em;
+    margin-bottom: 16px;
+  }
+  .stat-num span { color: var(--accent); }
+  .stat-label {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    color: var(--fg-mute); text-transform: uppercase; letter-spacing: 0.18em;
+  }
+
+  /* ============ RESEARCH GRID ============ */
+  .research-grid {
+    display: grid; grid-template-columns: repeat(12, 1fr); gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+  .research-card {
+    background: var(--bg);
+    padding: 36px 32px;
+    min-height: 320px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    transition: background 0.3s;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+  .research-card:hover { background: var(--bg-2); }
+  .research-card.span-6 { grid-column: span 6; min-height: 420px; }
+  .research-card.span-4 { grid-column: span 4; }
+  .research-card.span-3 { grid-column: span 3; }
+
+  .rc-num {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    color: var(--fg-mute); letter-spacing: 0.2em;
+  }
+  .rc-title {
+    font-size: 24px; font-weight: 500; line-height: 1.15; margin: 16px 0 12px;
+    letter-spacing: -0.01em;
+  }
+  .research-card.span-6 .rc-title { font-size: 32px; }
+  .rc-desc {
+    color: var(--fg-dim); font-size: 14px; line-height: 1.55;
+    font-weight: 300;
+  }
+  .rc-tags {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-top: 24px;
+  }
+  .rc-tag {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.12em;
+    color: var(--fg-dim);
+    border: 1px solid var(--line-2);
+    padding: 5px 9px;
+  }
+  .rc-arrow {
+    position: absolute; top: 32px; right: 32px;
+    width: 28px; height: 28px;
+    border: 1px solid var(--line-2);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--fg-mute);
+    transition: all 0.2s;
+  }
+  .research-card:hover .rc-arrow {
+    border-color: var(--accent); color: var(--accent);
+    transform: translate(2px, -2px);
+  }
+
+  /* visual placeholder for featured cards */
+  .rc-visual {
+    position: absolute; inset: 0; z-index: 0;
+    opacity: 0.25;
+  }
+  .rc-visual.v1 {
+    background:
+      linear-gradient(100deg, rgba(10,10,11,0.96) 0%, rgba(10,10,11,0.78) 35%, rgba(10,10,11,0.30) 70%, rgba(10,10,11,0.10) 100%),
+      url('assets/synthesis-2d.png') center right / cover no-repeat,
+      #0a0a0b;
+    opacity: 1;
+    filter: saturate(0.9) contrast(1.02);
+  }
+  .research-card.span-6:has(.rc-visual.v1) .rc-content { max-width: 60%; }
+  .rc-visual.v2 {
+    background:
+      linear-gradient(100deg, rgba(10,10,11,0.96) 0%, rgba(10,10,11,0.78) 35%, rgba(10,10,11,0.30) 70%, rgba(10,10,11,0.10) 100%),
+      url('assets/energy-storage-catalysis.png') center right / cover no-repeat,
+      #0a0a0b;
+    opacity: 1;
+    filter: saturate(0.85) contrast(1.02);
+  }
+  .research-card.span-6:has(.rc-visual.v2) .rc-content { max-width: 60%; }
+  .rc-visual.v3 {
+    background:
+      linear-gradient(180deg, rgba(10,10,11,0.92) 0%, rgba(10,10,11,0.55) 45%, rgba(10,10,11,0.20) 100%),
+      url('assets/quantum-emitters.png') center / cover no-repeat,
+      #0a0a0b;
+    opacity: 1;
+    filter: saturate(0.9) contrast(1.02);
+  }
+  .research-card.span-4.has-visual { min-height: 380px; }
+  .research-card.span-4.has-visual .rc-content { position: relative; z-index: 1; }
+  .rc-visual.v4 {
+    background:
+      linear-gradient(180deg, rgba(10,10,11,0.92) 0%, rgba(10,10,11,0.55) 45%, rgba(10,10,11,0.20) 100%),
+      url('assets/em-absorption.png') center / cover no-repeat,
+      #0a0a0b;
+    opacity: 1;
+    filter: saturate(0.9) contrast(1.02);
+  }
+  .rc-visual.v5 {
+    background:
+      linear-gradient(180deg, rgba(10,10,11,0.92) 0%, rgba(10,10,11,0.55) 45%, rgba(10,10,11,0.20) 100%),
+      url('assets/protective-coatings.png') center / cover no-repeat,
+      #0a0a0b;
+    opacity: 1;
+    filter: saturate(0.9) contrast(1.02);
+  }
+  .rc-visual.v6 {
+    background:
+      linear-gradient(180deg, rgba(10,10,11,0.92) 0%, rgba(10,10,11,0.55) 45%, rgba(10,10,11,0.20) 100%),
+      url('assets/memristive.png') center / cover no-repeat,
+      #0a0a0b;
+    opacity: 1;
+    filter: saturate(0.9) contrast(1.02);
+  }
+  .rc-visual.v7 {
+    background:
+      linear-gradient(180deg, rgba(10,10,11,0.92) 0%, rgba(10,10,11,0.55) 45%, rgba(10,10,11,0.20) 100%),
+      url('assets/thermal-management.png') center / cover no-repeat,
+      #0a0a0b;
+    opacity: 1;
+    filter: saturate(0.9) contrast(1.02);
+  }
+  .rc-visual.v8 {
+    background:
+      linear-gradient(180deg, rgba(10,10,11,0.92) 0%, rgba(10,10,11,0.55) 45%, rgba(10,10,11,0.20) 100%),
+      url('assets/integrated-photonics.png') center / cover no-repeat,
+      #0a0a0b;
+    opacity: 1;
+    filter: saturate(0.9) contrast(1.02);
+  }
+  .research-card .rc-content { position: relative; z-index: 1; }
+
+  /* ============ PUBLICATIONS ============ */
+  .pubs {
+    background: var(--bg);
+  }
+  .pub-filter {
+    display: flex; gap: 24px; align-items: center;
+    margin-bottom: 32px; padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.16em;
+  }
+  .pub-filter .lbl { color: var(--fg-mute); }
+  .pub-filter button {
+    background: transparent; border: 0; color: var(--fg-dim); cursor: pointer;
+    font: inherit; text-transform: inherit; letter-spacing: inherit;
+    padding: 4px 0; transition: color 0.2s;
+  }
+  .pub-filter button:hover { color: var(--fg); }
+  .pub-filter button.active { color: var(--accent); }
+  .pub-count { margin-left: auto; color: var(--fg-mute); }
+
+  .pub-list { display: flex; flex-direction: column; }
+  .pub-row {
+    display: grid;
+    grid-template-columns: 80px 100px 1fr 200px 60px;
+    gap: 32px;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--line);
+    align-items: start;
+    cursor: pointer;
+    transition: background 0.2s, padding 0.2s;
+  }
+  .pub-row:hover { background: var(--bg-2); padding-left: 16px; padding-right: 16px; }
+  .pub-row .pub-year {
+    font-family: 'JetBrains Mono', monospace; font-size: 13px;
+    color: var(--fg-mute); letter-spacing: 0.05em;
+  }
+  .pub-row .pub-tag {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.14em;
+    color: var(--accent);
+    padding-top: 4px;
+  }
+  .pub-row .pub-title {
+    font-size: 16px; font-weight: 500; line-height: 1.4; color: var(--fg);
+    letter-spacing: -0.005em;
+  }
+  .pub-row .pub-authors {
+    font-size: 13px; color: var(--fg-dim); margin-top: 6px; line-height: 1.5;
+    font-weight: 300;
+  }
+  .pub-row .pub-authors b { color: var(--fg); font-weight: 500; }
+  .pub-row .pub-venue {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    color: var(--fg-dim); letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding-top: 4px;
+  }
+  .pub-row .pub-link {
+    text-align: right; color: var(--fg-mute);
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    transition: color 0.2s;
+    padding-top: 4px;
+  }
+  .pub-row:hover .pub-link { color: var(--accent); }
+
+  .show-more {
+    margin-top: 40px;
+    display: inline-flex; align-items: center; gap: 12px;
+    padding: 16px 28px;
+    background: transparent;
+    border: 1px solid var(--line-2);
+    color: var(--fg);
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.18em;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .show-more:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ============ PEOPLE ============ */
+  .people {
+    background: var(--bg-2);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .people-row {
+    margin-bottom: 64px;
+  }
+  .people-row-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-bottom: 28px; padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .people-row-title {
+    font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    text-transform: uppercase; letter-spacing: 0.2em; color: var(--fg);
+  }
+  .people-row-count {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    color: var(--fg-mute); letter-spacing: 0.1em;
+  }
+  .people-grid {
+    display: grid; gap: 24px;
+  }
+  .people-grid.pi { grid-template-columns: 1fr; }
+  .people-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+  .people-grid.cols-5 { grid-template-columns: repeat(5, 1fr); }
+  .people-grid.cols-6 { grid-template-columns: repeat(6, 1fr); }
+
+  .person-card {
+    cursor: pointer; transition: transform 0.2s;
+  }
+  .person-card:hover { transform: translateY(-2px); }
+  .person-photo {
+    aspect-ratio: 4 / 5;
+    background: var(--bg-3);
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+  .person-photo::before {
+    content: "";
+    position: absolute; inset: 0;
+    background:
+      repeating-linear-gradient(45deg, rgba(245,245,242,0.04) 0 2px, transparent 2px 12px);
+  }
+  .person-photo::after {
+    content: "PORTRAIT";
+    position: absolute; bottom: 10px; left: 10px;
+    font-family: 'JetBrains Mono', monospace; font-size: 9px;
+    color: var(--fg-mute); letter-spacing: 0.16em;
+  }
+  .person-photo .initials {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    font-size: 36px; font-weight: 200; color: var(--fg-mute); letter-spacing: 0.05em;
+  }
+  .person-name {
+    font-size: 15px; font-weight: 500; letter-spacing: -0.005em;
+    margin-bottom: 4px;
+  }
+  .person-role {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.14em;
+    color: var(--fg-dim);
+  }
+  .person-photo[style*="background-image"]::before,
+  .person-photo[style*="background-image"]::after { display: none; }
+  .person-photo[style*="background-image"] .initials { display: none; }
+  .person-card.alumnus {
+    padding: 20px 0; border-top: 1px solid var(--line);
+  }
+  .person-card.alumnus .person-name { font-size: 16px; }
+
+  /* PI featured card */
+  .pi-card {
+    display: grid; grid-template-columns: 320px 1fr; gap: 48px;
+    padding: 32px; background: var(--bg);
+    border: 1px solid var(--line);
+  }
+  .pi-card .person-photo { margin-bottom: 0; aspect-ratio: 4/5; }
+  .pi-photo {
+    background-image: url('assets/roland-profile.jpg');
+    background-size: cover;
+    background-position: center top;
+    filter: grayscale(0.15) contrast(1.02);
+  }
+  .lead-photo {
+    background-image: url('assets/wenwen-liu.jpg') !important;
+    background-position: center 20% !important;
+  }
+  .pi-photo::before, .pi-photo::after { display: none !important; }
+  .pi-meta { display: flex; flex-direction: column; justify-content: space-between; }
+  .pi-tag {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.2em; color: var(--accent);
+    margin-bottom: 12px;
+  }
+  .pi-name { font-size: 44px; font-weight: 300; letter-spacing: -0.02em; line-height: 1; }
+  .pi-title-line {
+    font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    color: var(--fg-dim); letter-spacing: 0.1em; margin-top: 12px;
+    text-transform: uppercase;
+  }
+  .pi-bio {
+    font-size: 15px; line-height: 1.6; color: var(--fg-dim); margin-top: 24px;
+    font-weight: 300; max-width: 640px;
+  }
+  .pi-links {
+    display: flex; gap: 24px; margin-top: 28px;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.16em;
+  }
+  .pi-links a { color: var(--fg-dim); padding-bottom: 4px; border-bottom: 1px solid var(--line-2); }
+  .pi-links a:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* ============ NEWS ============ */
+  .news-head-row {
+    display: flex; justify-content: space-between; align-items: end;
+    margin-bottom: 32px; gap: 32px;
+  }
+  .news-grid-info {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    color: var(--fg-mute); letter-spacing: 0.14em; text-transform: uppercase;
+  }
+  .news-grid-info span { color: var(--fg); }
+  .news-archive-btn {
+    background: transparent; border: 1px solid var(--line);
+    color: var(--fg); padding: 14px 22px;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.18em; cursor: pointer;
+    transition: all 0.2s; display: inline-flex; align-items: center; gap: 14px;
+  }
+  .news-archive-btn:hover {
+    background: var(--accent); color: var(--bg); border-color: var(--accent);
+  }
+  .news-archive-btn span { font-family: inherit; }
+  .news-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+  .news-card {
+    background: var(--bg); padding: 32px; min-height: 240px;
+    display: flex; flex-direction: column; gap: 16px;
+    cursor: pointer; transition: background 0.2s;
+  }
+  .news-card:hover { background: var(--bg-2); }
+  .news-meta {
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.18em;
+  }
+  .news-date { color: var(--fg-mute); }
+  .news-cat { color: var(--accent); }
+  .news-title {
+    font-size: 19px; font-weight: 500; line-height: 1.3; letter-spacing: -0.005em;
+    margin-top: auto;
+  }
+  .news-card:hover .news-title { color: var(--accent); }
+  .news-list {
+    list-style: none; padding: 0; margin: 8px 0 0;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .news-list li {
+    font-size: 14px; font-weight: 400; line-height: 1.45;
+    color: var(--fg); letter-spacing: 0;
+    padding-left: 16px; position: relative;
+  }
+  .news-list li::before {
+    content: "→"; position: absolute; left: 0; top: 0;
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace; font-size: 12px;
+  }
+  .news-list li i { color: var(--accent); font-style: normal; font-weight: 500; }
+  .news-title b { font-weight: 500; display: block; margin-bottom: 4px; }
+  .archive-text .news-list { margin-top: 6px; }
+  .archive-text .news-list li { font-size: 14px; }
+
+  /* ============ ARCHIVE MODAL ============ */
+  .archive-modal {
+    position: fixed; inset: 0; z-index: 1000;
+    background: rgba(10,10,11,0.85); backdrop-filter: blur(8px);
+    display: none; align-items: stretch; justify-content: center;
+    padding: 60px 32px;
+  }
+  .archive-modal.open { display: flex; }
+  .archive-shell {
+    background: var(--bg); border: 1px solid var(--line);
+    width: 100%; max-width: 1100px;
+    display: flex; flex-direction: column;
+    max-height: calc(100vh - 120px);
+  }
+  .archive-head {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    padding: 32px 40px; border-bottom: 1px solid var(--line);
+    flex-shrink: 0;
+  }
+  .archive-eyebrow {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    color: var(--accent); letter-spacing: 0.2em; margin-bottom: 12px;
+  }
+  .archive-title {
+    font-size: 38px; font-weight: 200; letter-spacing: -0.02em; line-height: 1;
+  }
+  .archive-title b { font-weight: 500; color: var(--accent); }
+  .archive-close {
+    background: transparent; border: 1px solid var(--line);
+    color: var(--fg); width: 44px; height: 44px;
+    font-size: 18px; cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .archive-close:hover { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+  .archive-body {
+    overflow-y: auto; padding: 24px 40px 40px;
+  }
+  .archive-year {
+    margin-top: 24px; padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+  .archive-year:first-child { border-top: 0; margin-top: 0; padding-top: 8px; }
+  .archive-year-label {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    color: var(--fg-mute); letter-spacing: 0.18em; margin-bottom: 20px;
+    text-transform: uppercase;
+  }
+  .archive-row {
+    display: grid; grid-template-columns: 110px 130px 1fr;
+    gap: 32px; padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+    align-items: baseline;
+  }
+  .archive-row:last-child { border-bottom: 0; }
+  .archive-date {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    color: var(--fg-mute); letter-spacing: 0.1em;
+  }
+  .archive-cat {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    color: var(--accent); letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+  .archive-text {
+    font-size: 16px; line-height: 1.45; color: var(--fg);
+  }
+  /* News card cover image */
+  .news-card { position: relative; }
+  .news-card.has-photos { padding-top: 0; }
+  .news-cover {
+    aspect-ratio: 16/10; background-size: contain; background-repeat: no-repeat; background-position: center;
+    margin: 24px 24px 0; position: relative;
+    background-color: #000;
+    border: 1px solid var(--line);
+  }
+  .news-cover::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, transparent 60%, rgba(10,10,11,0.4) 100%);
+  }
+  .news-cover-tag {
+    position: absolute; top: 14px; right: 14px; z-index: 1;
+    background: var(--bg); color: var(--fg);
+    padding: 6px 10px;
+    font-family: 'JetBrains Mono', monospace; font-size: 9px;
+    text-transform: uppercase; letter-spacing: 0.16em;
+    border: 1px solid var(--line);
+  }
+  .news-card.has-photos { padding: 0; }
+  .news-card.has-photos .news-meta,
+  .news-card.has-photos .news-title { padding-left: 32px; padding-right: 32px; }
+  .news-card.has-photos .news-meta { padding-top: 24px; }
+  .news-card.has-photos .news-title { padding-bottom: 32px; margin-top: 16px; }
+
+  .archive-row.has-photos { cursor: pointer; transition: background 0.15s; padding-left: 12px; padding-right: 12px; margin-left: -12px; margin-right: -12px; }
+  .archive-row.has-photos:hover { background: var(--bg-2); }
+  .archive-photo-tag { color: var(--fg-mute); }
+  .archive-row.has-photos:hover .archive-text { color: var(--accent); }
+
+  /* Photo viewer */
+  .photo-view {
+    position: fixed; inset: 0; z-index: 1100;
+    background: rgba(10,10,11,0.96);
+    display: none; align-items: center; justify-content: center;
+    padding: 60px;
+  }
+  .photo-view.open { display: flex; }
+  .photo-frame {
+    width: 100%; max-width: 1200px; height: 100%;
+    display: flex; flex-direction: column; gap: 24px;
+  }
+  .photo-stage {
+    flex: 1; min-height: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: #000;
+    border: 1px solid var(--line);
+  }
+  .photo-stage img {
+    max-width: 100%; max-height: 100%;
+    object-fit: contain; display: block;
+  }
+  .photo-info {
+    flex-shrink: 0; display: flex; flex-direction: column; gap: 12px;
+  }
+  .photo-meta {
+    display: flex; justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    color: var(--fg-mute); letter-spacing: 0.16em; text-transform: uppercase;
+  }
+  .photo-meta span:last-child { color: var(--accent); }
+  .photo-caption {
+    font-size: 16px; line-height: 1.45; color: var(--fg);
+    max-width: 900px;
+  }
+  .photo-close, .photo-nav {
+    position: absolute; background: transparent;
+    border: 1px solid var(--line); color: var(--fg);
+    width: 48px; height: 48px; cursor: pointer;
+    font-size: 18px; transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center;
+    z-index: 2;
+  }
+  .photo-close:hover, .photo-nav:hover { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+  .photo-close { top: 24px; right: 24px; }
+  .photo-prev { left: 24px; top: 50%; transform: translateY(-50%); }
+  .photo-next { right: 24px; top: 50%; transform: translateY(-50%); }
+  @media (max-width: 768px) {
+    .photo-view { padding: 16px; }
+    .photo-close { top: 12px; right: 12px; width: 40px; height: 40px; }
+    .photo-prev { left: 8px; }
+    .photo-next { right: 8px; }
+  }
+
+  /* ============ JOIN ============ */
+  .join {
+    background: var(--bg);
+    padding: 0;
+  }
+  .join-inner {
+    display: grid; grid-template-columns: 1.2fr 1fr;
+    min-height: 600px;
+  }
+  .join-left {
+    padding: 100px 60px;
+    display: flex; flex-direction: column; justify-content: center;
+    border-right: 1px solid var(--line);
+    position: relative;
+    overflow: hidden;
+  }
+  .join-left::before {
+    content: ""; position: absolute; inset: 0;
+    background:
+      radial-gradient(circle at 80% 20%, rgba(217,165,80,0.15), transparent 50%),
+      repeating-linear-gradient(45deg, rgba(245,245,242,0.02) 0 1px, transparent 1px 30px);
+    pointer-events: none;
+  }
+  .join-tag {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.2em;
+    color: var(--accent); margin-bottom: 28px;
+    display: flex; align-items: center; gap: 12px;
+    position: relative;
+  }
+  .join-tag::before { content: ""; width: 28px; height: 1px; background: var(--accent); }
+  .join-headline {
+    font-size: clamp(40px, 4.5vw, 64px); font-weight: 300; line-height: 1; letter-spacing: -0.02em;
+    margin: 0; position: relative;
+  }
+  .join-headline b { font-weight: 600; }
+  .join-headline i { font-style: normal; color: var(--accent); }
+  .join-body {
+    color: var(--fg-dim); font-size: 16px; line-height: 1.6; margin-top: 24px;
+    font-weight: 300; max-width: 540px; position: relative;
+  }
+  .join-cta-row {
+    display: flex; gap: 16px; margin-top: 40px; position: relative;
+  }
+  .btn-primary, .btn-secondary {
+    padding: 16px 28px; font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.18em;
+    cursor: pointer; transition: all 0.2s; border: 1px solid;
+    display: inline-flex; align-items: center; gap: 12px;
+  }
+  .btn-primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .btn-primary:hover { background: var(--accent); border-color: var(--accent); color: #000; }
+  .btn-secondary { background: transparent; color: var(--fg); border-color: var(--line-2); }
+  .btn-secondary:hover { border-color: var(--fg); }
+
+  .join-right {
+    padding: 80px 60px;
+    display: flex; flex-direction: column; gap: 0;
+    background: var(--bg-2);
+  }
+  .position {
+    padding: 28px 0; border-bottom: 1px solid var(--line);
+    display: grid; grid-template-columns: 1fr auto; gap: 32px;
+    cursor: pointer;
+    align-items: start;
+  }
+  .position:first-child { padding-top: 0; }
+  .position:last-child { border-bottom: 0; }
+  .position-role {
+    font-size: 18px; font-weight: 500; margin-bottom: 6px;
+  }
+  .position-meta {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    color: var(--fg-dim); letter-spacing: 0.1em;
+  }
+  .position-status {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.18em;
+    padding: 6px 10px; border: 1px solid var(--line-2);
+    color: var(--fg-dim);
+    align-self: start;
+  }
+  .position-status.open { color: var(--accent); border-color: var(--accent); }
+  .positions-head {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.2em; color: var(--fg-mute);
+    margin-bottom: 28px;
+    display: flex; justify-content: space-between;
+  }
+
+  /* ============ FOOTER ============ */
+  footer {
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+    padding: 80px 40px 40px;
+  }
+  .foot-grid {
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 64px; margin-bottom: 64px;
+  }
+  .foot-brand {
+    font-size: 24px; font-weight: 300; letter-spacing: -0.01em; line-height: 1.3;
+    max-width: 380px;
+  }
+  .foot-brand b { font-weight: 700; }
+  .foot-h {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.2em; color: var(--fg-mute);
+    margin-bottom: 18px;
+  }
+  .foot-list { display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+  .foot-list a { color: var(--fg-dim); transition: color 0.2s; }
+  .foot-list a:hover { color: var(--fg); }
+  .foot-bottom {
+    border-top: 1px solid var(--line); padding-top: 28px;
+    display: flex; justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    color: var(--fg-mute); letter-spacing: 0.1em; text-transform: uppercase;
+  }
+
+  /* big wordmark */
+  .big-mark {
+    font-size: clamp(120px, 22vw, 320px);
+    font-weight: 800; letter-spacing: -0.05em; line-height: 0.85;
+    margin: -20px 0 -40px; color: transparent;
+    -webkit-text-stroke: 1px var(--line-2);
+    user-select: none;
+  }
+
+  @media (max-width: 1024px) {
+    nav.top ul { display: none; }
+    .section-head { grid-template-columns: 1fr; gap: 24px; }
+    .research-card.span-6, .research-card.span-4, .research-card.span-3 { grid-column: span 12; }
+    .people-grid.cols-4, .people-grid.cols-5, .people-grid.cols-6 { grid-template-columns: repeat(2, 1fr); }
+    .pi-card { grid-template-columns: 1fr; }
+    .join-inner { grid-template-columns: 1fr; }
+    .join-left { border-right: 0; border-bottom: 1px solid var(--line); padding: 60px 32px; }
+    .join-right { padding: 60px 32px; }
+    .news-grid { grid-template-columns: 1fr; }
+    .mission-grid { grid-template-columns: repeat(2, 1fr); gap: 32px; }
+    .stat { border-left: 0; padding: 0; }
+    .foot-grid { grid-template-columns: 1fr 1fr; }
+    .pub-row { grid-template-columns: 60px 1fr; gap: 16px; }
+    .pub-row .pub-tag, .pub-row .pub-venue, .pub-row .pub-link { display: none; }
+    section { padding: 80px 24px; }
+    .hero { padding: 0 24px 48px; }
+    nav.top { padding: 18px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<nav class="top">
+  <div class="brand">
+    <div class="brand-mark"></div>
+    <span>TAY LABS</span>
+  </div>
+  <ul>
+    <li><a href="#research">Research</a></li>
+    <li><a href="#publications">Publications</a></li>
+    <li><a href="#people">People</a></li>
+    <li><a href="#news">News</a></li>
+  </ul>
+  <a class="nav-cta" href="#join">Join Us →</a>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="hero" data-screen-label="Hero">
+  <div class="hero-bg"></div>
+  <div class="lattice"></div>
+  <div class="hero-image-placeholder"></div>
+
+  <div class="hero-meta">
+    <div class="left">
+      <span><span class="label">EST</span><span class="val">2023</span></span>
+      <span><span class="label">FIELD</span><span class="val">2D NANOMATERIALS</span></span>
+      <span><span class="label">INSTITUTION</span><span class="val">NANYANG TECHNOLOGICAL UNIVERSITY</span></span>
+    </div>
+    <div class="right">
+    </div>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-tag">Tay Labs / Interdisciplinary Research Group</div>
+    <h1>Engineering matter one atomic layer at a time: From synthesis to application.</h1>
+    <p class="hero-sub">We design and synthesize 2D and emerging nanomaterials — graphene, boron nitride, TMDs, MXenes, MBenes, high entropy alloys and their hybrids — and deploy them for various applications including energy storage, catalysis, memristive devices, thermal management, EM shielding, quantum emitters and coatings for extreme environments.</p>
+  </div>
+
+  <div class="scroll-hint">SCROLL</div>
+</header>
+
+<!-- ============ MISSION STATS STRIP ============ -->
+<section class="mission" style="padding: 80px 40px;" data-screen-label="Stats">
+  <div class="mission-grid">
+    <div class="stat">
+      <div class="stat-num">55</div>
+      <div class="stat-label">Peer-reviewed publications</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num"><span>8</span></div>
+      <div class="stat-label">Active research thrusts</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num"><span>11</span></div>
+      <div class="stat-label">Group members</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">4</div>
+      <div class="stat-label">Industry & academic partners</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RESEARCH ============ -->
+<section id="research" data-screen-label="Research">
+  <div class="section-head">
+    <div class="section-num"><b>01</b> / RESEARCH</div>
+    <div>
+      <h2 class="section-title">Building functional materials for a Sustainable, Intelligent and Resilient future.</h2>
+      <p class="section-lead">Our research spans synthesis, characterization, and device integration of 2D nanomaterials. Eight active thrusts translate fundamental atomic-scale insight into applications across energy, quantum, and extreme environments.</p>
+    </div>
+  </div>
+
+  <div class="research-grid">
+
+    <div class="research-card span-6">
+      <div class="rc-visual v1"></div>
+      <div class="rc-content">
+        <div class="rc-num">01 / FEATURED</div>
+        <div class="rc-title">Synthesis of 2D &amp; emerging nanomaterials</div>
+        <div class="rc-desc">CVD and wet-chemistry routes to low-dimensional materials: graphene, hBN, TMDs, MXenes, MBenes and other nanocomposites.</div>
+      </div>
+      <div class="rc-content">
+        <div class="rc-tags">
+          <span class="rc-tag">CVD</span>
+          <span class="rc-tag">h-BN</span>
+          <span class="rc-tag">Graphene</span>
+          <span class="rc-tag">MXene</span>
+          <span class="rc-tag">TMDs</span>
+        </div>
+      </div>
+      <div class="rc-arrow">↗</div>
+    </div>
+
+    <div class="research-card span-6">
+      <div class="rc-visual v2"></div>
+      <div class="rc-content">
+        <div class="rc-num">02 / FEATURED</div>
+        <div class="rc-title">Energy storage &amp; catalysis</div>
+        <div class="rc-desc">2D-engineered electrodes and catalysts for next-generation batteries, supercapacitors, and electrochemical conversion — from atomic interfaces to device-scale performance.</div>
+      </div>
+      <div class="rc-content">
+        <div class="rc-tags">
+          <span class="rc-tag">Batteries</span>
+          <span class="rc-tag">Supercapacitors</span>
+          <span class="rc-tag">HER / OER</span>
+          <span class="rc-tag">CO₂ reduction</span>
+        </div>
+      </div>
+      <div class="rc-arrow">↗</div>
+    </div>
+
+    <div class="research-card span-4 has-visual">
+      <div class="rc-visual v6"></div>
+      <div class="rc-content">
+        <div class="rc-num">03</div>
+        <div class="rc-title">Memristive devices</div>
+        <div class="rc-desc">2D-material based memristors for neuromorphic computing and in-memory logic.</div>
+      </div>
+      <div class="rc-arrow">↗</div>
+    </div>
+
+    <div class="research-card span-4 has-visual">
+      <div class="rc-visual v3"></div>
+      <div class="rc-content">
+        <div class="rc-num">04</div>
+        <div class="rc-title">Quantum emitters in 2D hosts</div>
+        <div class="rc-desc">Deterministic creation, manipulation, and integration of single-photon emitters in hexagonal boron nitride — toward scalable quantum photonic platforms.</div>
+      </div>
+      <div class="rc-arrow">↗</div>
+    </div>
+
+    <div class="research-card span-4 has-visual">
+      <div class="rc-visual v8"></div>
+      <div class="rc-content">
+        <div class="rc-num">05</div>
+        <div class="rc-title">Integrated photonics</div>
+        <div class="rc-desc">2D-material-enabled waveguides, modulators, and on-chip photonic components for next-generation optical computing and communications.</div>
+      </div>
+      <div class="rc-arrow">↗</div>
+    </div>
+
+    <div class="research-card span-4 has-visual">
+      <div class="rc-visual v7"></div>
+      <div class="rc-content">
+        <div class="rc-num">06</div>
+        <div class="rc-title">Thermal management</div>
+        <div class="rc-desc">Anisotropic heat-spreader films and interface materials for high-power electronics.</div>
+      </div>
+      <div class="rc-arrow">↗</div>
+    </div>
+
+    <div class="research-card span-4 has-visual">
+      <div class="rc-visual v4"></div>
+      <div class="rc-content">
+        <div class="rc-num">07</div>
+        <div class="rc-title">Electromagnetic absorption</div>
+        <div class="rc-desc">Lightweight, broadband EM-absorbing composites built on conductive 2D networks for stealth and shielding applications.</div>
+      </div>
+      <div class="rc-arrow">↗</div>
+    </div>
+
+    <div class="research-card span-4 has-visual">
+      <div class="rc-visual v5"></div>
+      <div class="rc-content">
+        <div class="rc-num">08</div>
+        <div class="rc-title">Protective coatings for extreme environments</div>
+        <div class="rc-desc">Ultrathin barrier films against atomic oxygen erosion and thermospheric drag — operating from cryogenic to high-temperature regimes.</div>
+      </div>
+      <div class="rc-arrow">↗</div>
+    </div>
+
+  </div>
+</section>
+
+<hr class="hairline" />
+
+<!-- ============ PUBLICATIONS ============ -->
+<section id="publications" class="pubs" data-screen-label="Publications">
+  <div class="section-head">
+    <div class="section-num"><b>02</b> / PUBLICATIONS</div>
+    <div>
+      <h2 class="section-title">Selected <b>publications</b></h2>
+      <p class="section-lead">Highlights show recent papers led by the group. Use the filters to browse all 55 publications by year.</p>
+    </div>
+  </div>
+
+  <div class="pub-filter">
+    <span class="lbl">Filter</span>
+    <button class="active" data-f="highlights">Highlights</button>
+    <button data-f="all">All</button>
+    <button data-f="2026">2026</button>
+    <button data-f="2025">2025</button>
+    <button data-f="2024">2024</button>
+    <button data-f="2023">2023</button>
+    <button data-f="2022">2022</button>
+    <button data-f="earlier">≤ 2021</button>
+    <span class="pub-count" id="pubCount">12 papers</span>
+  </div>
+
+  <div class="pub-list" id="pubList">
+    <!-- Generated by JS -->
+  </div>
+
+  <button class="show-more">View full publication record ↗</button>
+</section>
+
+<!-- ============ PEOPLE ============ -->
+<section id="people" class="people" data-screen-label="People">
+  <div class="section-head">
+    <div class="section-num"><b>03</b> / PEOPLE</div>
+    <div>
+      <h2 class="section-title">The <b>team</b> behind the work.</h2>
+      <p class="section-lead">An interdisciplinary group of materials scientists, physicists, chemists, and engineers — united by a shared interest in atomic-scale matter.</p>
+    </div>
+  </div>
+
+  <!-- PI -->
+  <div class="people-row">
+    <div class="people-row-head">
+      <div class="people-row-title">Principal Investigator</div>
+      <div class="people-row-count">01</div>
+    </div>
+    <div class="pi-card">
+      <div class="person-photo pi-photo"></div>
+      <div class="pi-meta">
+        <div>
+          <div class="pi-tag">Group Lead</div>
+          <div class="pi-name">Roland Yingjie Tay</div>
+          <div class="pi-title-line">Principal Investigator · Tay Labs</div>
+          <p class="pi-bio">Roland leads an interdisciplinary research group focused on the synthesis of 2D and emerging nanomaterials and their application across quantum, thermal, energy, and extreme-environment domains. His work bridges fundamental materials chemistry with device-scale engineering.</p>
+        </div>
+        <div class="pi-links">
+          <a href="https://scholar.google.com/citations?user=Q8qwZEcAAAAJ&amp;hl=en" target="_blank" rel="noopener">Google Scholar</a>
+          <a href="https://orcid.org/0000-0002-3341-0984" target="_blank" rel="noopener">ORCID</a>
+          <a href="#">CV (PDF)</a>
+          <a href="/cdn-cgi/l/email-protection#32405d5e535c5646534b725c46471c5756471c4155">Email</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Research Leads -->
+  <div class="people-row">
+    <div class="people-row-head">
+      <div class="people-row-title">Research Leads</div>
+      <div class="people-row-count">02</div>
+    </div>
+    <div class="pi-card">
+      <div class="person-photo pi-photo lead-photo"></div>
+      <div class="pi-meta">
+        <div>
+          <div class="pi-tag">LEAD INVESTIGATOR</div>
+          <div class="pi-name">Wenwen Liu</div>
+          <div class="pi-title-line">Energy Storage · Electrocatalysis</div>
+          <p class="pi-bio">Wenwen leads the development of rechargeable metal-air batteries, high-energy-density supercapacitors, and earth-abundant electrocatalysts for hydrogen evolution and water splitting, bridging fundamental structure–activity insights with all-solid-state, flexible device platforms.</p>
+        </div>
+        <div class="pi-links">
+          <a href="#">Google Scholar</a>
+          <a href="https://orcid.org/0000-0001-7324-3722" target="_blank" rel="noopener">ORCID</a>
+          <a href="#">CV (PDF)</a>
+          <a href="/cdn-cgi/l/email-protection#e7908289908289c98b8e92a7899392c9828392c99480">Email</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Postdocs -->
+  <div class="people-row">
+    <div class="people-row-head">
+      <div class="people-row-title">Postdoctoral Researchers</div>
+      <div class="people-row-count">03</div>
+    </div>
+    <div class="people-grid cols-6" id="postdocs"></div>
+  </div>
+
+  <!-- PhD students -->
+  <div class="people-row">
+    <div class="people-row-head">
+      <div class="people-row-title">Graduate Students</div>
+      <div class="people-row-count">07</div>
+    </div>
+    <div class="people-grid cols-6" id="phds"></div>
+  </div>
+
+  <!-- Alumni -->
+  <div class="people-row">
+    <div class="people-row-head">
+      <div class="people-row-title">Alumni</div>
+      <div class="people-row-count">04</div>
+    </div>
+    <div class="people-grid cols-6" id="alumni"></div>
+  </div>
+</section>
+
+<!-- ============ NEWS ============ -->
+<section id="news" data-screen-label="News">
+  <div class="section-head">
+    <div class="section-num"><b>04</b> / NEWS</div>
+    <div>
+      <h2 class="section-title">Recent <b>updates</b></h2>
+      <p class="section-lead">Awards, new publications, talks, and team milestones.</p>
+    </div>
+  </div>
+
+  <div class="news-head-row">
+    <div class="news-grid-info">Showing 6 most recent of <span id="newsTotal">—</span> updates</div>
+    <button id="openArchive" class="news-archive-btn">View full archive <span>→</span></button>
+  </div>
+
+  <div class="news-grid" id="newsGrid"></div>
+</section>
+
+<!-- ============ NEWS ARCHIVE MODAL ============ -->
+<div id="archiveModal" class="archive-modal" aria-hidden="true">
+  <div class="archive-shell">
+    <div class="archive-head">
+      <div>
+        <div class="archive-eyebrow">// COMPLETE LOG</div>
+        <h3 class="archive-title">News <b>archive</b></h3>
+      </div>
+      <button id="closeArchive" class="archive-close" aria-label="Close archive">✕</button>
+    </div>
+    <div class="archive-body" id="archiveBody"></div>
+  </div>
+</div>
+
+<!-- ============ PHOTO VIEWER ============ -->
+<div id="photoView" class="photo-view" aria-hidden="true">
+  <button id="photoClose" class="photo-close" aria-label="Close">✕</button>
+  <button id="photoPrev" class="photo-nav photo-prev" aria-label="Previous">←</button>
+  <button id="photoNext" class="photo-nav photo-next" aria-label="Next">→</button>
+  <div class="photo-frame">
+    <div class="photo-stage" id="photoStage"></div>
+    <div class="photo-info">
+      <div class="photo-meta">
+        <span id="photoDate"></span>
+        <span id="photoCount"></span>
+      </div>
+      <div class="photo-caption" id="photoCaption"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ JOIN ============ -->
+<section id="join" class="join" data-screen-label="Join">
+  <div class="join-inner">
+    <div class="join-left">
+      <div class="join-tag">Join the lab</div>
+      <h2 class="join-headline">Build the next generation of <i>functional materials</i> with us.</h2>
+      <p class="join-body">We're always looking for curious, rigorous people across materials chemistry, condensed-matter physics, and electrical engineering. PhD students, postdocs, and visiting researchers are welcome to reach out.</p>
+      <div class="join-cta-row">
+        <a class="btn-primary" href="/cdn-cgi/l/email-protection#64160b08050a0010051d240a10114a0100114a1703">Apply now <span>→</span></a>
+        <a class="btn-secondary" href="/cdn-cgi/l/email-protection#43312c2f222d2737223a032d37366d2627366d3024">Email the PI</a>
+      </div>
+    </div>
+    <div class="join-right">
+      <div class="positions-head">
+        <span>Open positions</span>
+        <span>04 / 04</span>
+      </div>
+      <div class="position">
+        <div>
+          <div class="position-role">Postdoctoral Researcher — 2D material synthesis for quantum applications</div>
+          <div class="position-meta">Apply by 2026.06.30</div>
+        </div>
+        <div class="position-status open">Open</div>
+      </div>
+      <div class="position">
+        <div>
+          <div class="position-role">Postdoctoral Researcher — Thermal management for high-power electronics</div>
+          <div class="position-meta">Apply by 2026.06.30</div>
+        </div>
+        <div class="position-status open">Open</div>
+      </div>
+      <div class="position">
+        <div>
+          <div class="position-role">PhD Student — Integrated photonics and device fabrication</div>
+          <div class="position-meta">Fully funded · 4 years</div>
+        </div>
+        <div class="position-status open">Open</div>
+      </div>
+      <div class="position">
+        <div>
+          <div class="position-role">PhD Student — Advanced energy storage devices</div>
+          <div class="position-meta">Fully funded · 4 years</div>
+        </div>
+        <div class="position-status open">Open</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Big wordmark -->
+<section style="padding: 60px 40px 0; overflow: hidden;">
+  <div class="big-mark">TAY&nbsp;LABS</div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="foot-grid">
+    <div>
+      <div class="brand" style="margin-bottom: 28px;">
+        <div class="brand-mark"></div>
+        <span>TAY LABS</span>
+      </div>
+      <div class="foot-brand">Interdisciplinary research on 2D and emerging nanomaterials for a Sustainable, Intelligent, and Resilient Future.</div>
+    </div>
+    <div>
+      <div class="foot-h">Explore</div>
+      <div class="foot-list">
+        <a href="#research">Research</a>
+        <a href="#publications">Publications</a>
+        <a href="#people">People</a>
+        <a href="#news">News</a>
+        <a href="#join">Join Us</a>
+      </div>
+    </div>
+    <div>
+      <div class="foot-h">Contact</div>
+      <div class="foot-list">
+        <a href="/cdn-cgi/l/email-protection#8af8e5e6ebe4eefeebf3cae4feffa4efeeffa4f9ed"><span class="__cf_email__" data-cfemail="f98b969598979d8d9880b9978d8cd79c9d8cd78a9e">[email&#160;protected]</span></a>
+        <a href="https://maps.google.com/?q=50+Nanyang+Ave,+Block+S2-B2a-32,+Singapore+639798" target="_blank" rel="noopener" style="white-space: pre-line; line-height: 1.55;">50 Nanyang Ave
+Block S2-B2a-32
+Singapore 639798</a>
+      </div>
+    </div>
+    <div>
+      <div class="foot-h">Profiles</div>
+      <div class="foot-list">
+        <a href="https://scholar.google.com/citations?user=Q8qwZEcAAAAJ&amp;hl=en" target="_blank" rel="noopener">Google Scholar</a>
+        <a href="https://orcid.org/0000-0002-3341-0984" target="_blank" rel="noopener">ORCID</a>
+        <a href="https://www.researchgate.net/profile/Roland-Tay" target="_blank" rel="noopener">ResearchGate</a>
+        <a href="https://www.linkedin.com/in/roland-tay-747488242/" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <span>© 2026 TAY LABS · All rights reserved</span>
+    <span>Last updated 2026.05.01</span>
+  </div>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+  // Publications data — from R. Y. Tay full reference list
+  const pubs = [
+    { year: "2026", tag: "Energy", highlight: true, title: "Stimuli-Responsive Material-Based Smart Supercapacitors: Design, Progress, and Perspectives", authors: "Liu, W., Li, H., Bekyarova, E., Tay, R. Y., Yu, A.", venue: "J. Mater. Chem. A" },
+    { year: "2026", tag: "Thermal", highlight: true, title: "Tremella-Inspired Wrinkled 1T-MoS₂@BN for Efficient Thermal Management and Microwave Absorption", authors: "Wang, J., Zhao, T., Gao, K., Li, Z., Yin, X., Yu, H., Fu, Z., Dong, J., Xiang, G., Liu, L., Tay, R. Y., Yang, J.-Y.", venue: "Adv. Funct. Mater." },
+    { year: "2026", tag: "Energy", highlight: true, title: "Engineering of High Entropy Alloys for High-Performance Zn-Air Batteries: Design, Progress, and Perspectives", authors: "Liu, W., Li, H., Wu, R., Li, J., Tay, R. Y.", venue: "Nano Res." },
+    { year: "2025", tag: "Devices", highlight: true, title: "Gallic Acid-Hybridized Antioxidant MXene Ink for Printable Electronic Devices", authors: "Wu, R., Liu, W., Li, H., Tay, R. Y.", venue: "ACS Appl. Electron. Mater." },
+    { year: "2025", tag: "Bioelectronics", title: "All-Printed Chip-less Wearable Neuromorphic System for Multimodal Physiological Health Monitoring", authors: "Choi, Y., Jin, P., Lee, S., Song, Y., Tay, R. Y., Kim, G., Yoo, J., Han, H., Yeom, J., Cho, J. H., Kim, D.-H., Gao, W.", venue: "Nat. Commun." },
+    { year: "2025", tag: "Thermal", title: "High-Performance Phase Change Materials Based on Nanotextured Cu Foam and Paraffin for Efficient Thermal Energy Storage", authors: "Fok, P. J. Y., Ng, Z. K., Kandasamy, R., Li, H., Tay, R. Y., Tsang, S. H., Wong, T. N.", venue: "ACS Appl. Eng. Mater." },
+    { year: "2024", tag: "Energy", highlight: true, title: "Recent Progress of High-Performance In-Plane Zinc Ion Hybrid Micro-Supercapacitors: Design, Achievements, and Challenges", authors: "Liu, W., Li, H., Tay, R. Y.", venue: "Nanoscale" },
+    { year: "2024", tag: "Bioelectronics", title: "A Physicochemical-Sensing Electronic Skin for Stress Response Monitoring", authors: "Xu, C., Song, Y., Sempionatto, J. R., Solomon, S. A., You, Y., Nyein, H. Y. Y., Tay, R. Y., Li, J., Heng, W., Min, J., Lao, A., Hsiai, T. K., Sumner, J. A., Gao, W.", venue: "Nat. Electron." },
+    { year: "2023", tag: "Energy", title: "NiCo₂O₄ on Monolithic 3DGF/CNT for High Performance Hybrid Zinc Batteries", authors: "Ng, Z. K., Li, B., Zhu, M., Du, Z., Zhao, Y., Chng, S. S., Li, H., Tay, R. Y., Tsang, S. H., Teo, E. H. T.", venue: "Chem. Eng. J." },
+    { year: "2023", tag: "Synthesis", highlight: true, title: "Advanced Nano Boron Nitride Architectures: Synthesis, Properties and Emerging Applications", authors: "Tay, R. Y., Li, H., Wang, H., Lin, J., Ng, Z. K., Shivakumar, R., Bolker, A., Shakerzadeh, M., Tsang, S. H., Teo, E. H. T.", venue: "Nano Today" },
+    { year: "2023", tag: "Bioelectronics", title: "A Wearable Aptamer Nanobiosensor for Non-Invasive Female Hormone Monitoring", authors: "Ye, C., Wang, M., Min, J., Tay, R. Y., Lukas, H., Sempionatto, J. R., Xu, C., Gao, W.", venue: "Nat. Nanotechnol." },
+    { year: "2023", tag: "Bioelectronics", highlight: true, title: "Direct-Ink-Writing 3D-Printed Bioelectronics", authors: "Tay, R. Y., Song, Y., Yao, D., Gao, W.", venue: "Mater. Today" },
+    { year: "2023", tag: "Bioelectronics", title: "3D-Printed Epifluidic Electronic Skin for Machine Learning-Powered Multimodal Health Surveillance", authors: "Song, Y., Tay, R. Y., Li, J., Xu, C., Min, J., Sani, E. S., Kim, G., Heng, W., Kim, I., Gao, W.", venue: "Sci. Adv." },
+    { year: "2023", tag: "EM Shielding", title: "Flexible Graphene/MXene Composite Thin Films for High-Performance Electromagnetic Interference Shielding and Joule Heating", authors: "Li, H., Ng, Z. K., Tay, R. Y., Huang, S., Tsang, S. H., Teo, E. H. T.", venue: "ACS Appl. Nano Mater." },
+    { year: "2022", tag: "Coatings", highlight: true, title: "Stability of Wafer-Scale Thin Films of Vertically Aligned Hexagonal BN Nanosheets Exposed to High-Energy Ions and Reactive Atomic Oxygen", authors: "Huang, S., Ng, Z. K., Li, H., Chaturvedi, A., Lim, J. W. M., Tay, R. Y., Teo, E. H. T., Xu, S., Ostrikov, K., Tsang, S. H.", venue: "Nanomaterials" },
+    { year: "2022", tag: "Thermal", title: "Thermally Conductive and Leakage-Proof Phase-Change Materials Composed of Dense Graphene Foam and Paraffin for Thermal Management", authors: "Li, H., Tay, R. Y., Tsang, S. H., Hubert, R., Coquet, P., Merlet, T., Foncin, J., Yu, J. J., Teo, E. H. T.", venue: "ACS Appl. Nano Mater." },
+    { year: "2022", tag: "Synthesis", highlight: true, title: "3D Porous Graphene Films with Large-Area In-Plane Exterior Skins", authors: "Tay, R. Y., Li, H., Ng, Z. K., Tsang, S. H., Gao, W., Teo, E. H. T.", venue: "Adv. Mater. Interfaces" },
+    { year: "2021", tag: "Catalysis", title: "Boron Nanosheets Induced Microstructure and Charge Transfer Tailoring in Carbon Nanofibrous Mats Towards Highly Efficient Water Splitting", authors: "Li, H., Ren, B., Liu, W., Jing, L., Tay, R. Y., Tsang, S. H., Ricardez-Sandoval, L., Yu, A., Teo, E. H. T.", venue: "Nano Energy" },
+    { year: "2020", tag: "Synthesis", title: "Versatile and Scalable Chemical Vapor Deposition of Vertically Aligned MoTe₂ on Reusable Mo Foils", authors: "Lin, J., Wang, H., Tay, R. Y., Li, H., Shakerzadeh, M., Tsang, S. H., Liu, Z., Teo, E. H. T.", venue: "Nano Res." },
+    { year: "2020", tag: "Quantum", title: "One-Dimensional Hexagonal Boron Nitride Conducting Channel", authors: "Park, H. J., Cha, J., Choi, M., Kim, J. H., Tay, R. Y., Teo, E. H. T., Park, N., Hong, S., Lee, Z.", venue: "Sci. Adv." },
+    { year: "2020", tag: "Devices", highlight: true, title: "Lightweight, Superelastic Boron Nitride/Polydimethylsiloxane Foam as Air Dielectric Substitute for Multifunctional Capacitive Sensor Applications", authors: "Tay, R. Y., Li, H., Lin, J., Wang, H., Lim, J. S. K., Chen, S., Leong, W. L., Tsang, S. H., Teo, E. H. T.", venue: "Adv. Funct. Mater." },
+    { year: "2020", tag: "Thermal", title: "Thermal Conductivity Enhancement and Shape Stabilization of Phase-Change Materials Using Three-Dimensional Graphene and Graphene Powder", authors: "Li, W. H., Lai-Iskandar, S., Tan, D., Simonini, L., Dudon, J.-P., Leong, F. N., Tay, R. Y., Tsang, S. H., Joshi, S. C., Teo, E. H. T.", venue: "Energy & Fuels" },
+    { year: "2019", tag: "Quantum", title: "Phonon Polaritons in Monolayers of Hexagonal Boron Nitride", authors: "Dai, S., Fang, W., Rivera, N., Stehle, Y., Jiang, B.-Y., Shen, J., Tay, R. Y., Ciccarino, C. J., Ma, Q., Rodan‐Legrain, D., Jarillo‐Herrero, P., Teo, E. H. T., Fogler, M. M., Narang, P., Kong, J., Basov, D. N.", venue: "Adv. Mater." },
+    { year: "2019", tag: "Synthesis", title: "Double-Spiral Hexagonal Boron Nitride and Shear Strained Coalescence Boundary", authors: "Park, H. J., Tay, R. Y., Wang, X., Zhao, W., Kim, J. H., Ruoff, R. S., Ding, F., Teo, E. H. T., Lee, Z.", venue: "Nano Lett." },
+    { year: "2018", tag: "EM Shielding", title: "Engineering of High-Density Thin-Layer Graphite Foam-based Composite Architectures with Superior Compressibility and Excellent Electromagnetic Interference Shielding Performance", authors: "Li, H., Jing, L., Ngoh, Z. L., Tay, R. Y., Lin, J., Wang, H., Tsang, S. H., Teo, E. H. T.", venue: "ACS Appl. Mater. Interfaces" },
+    { year: "2018", tag: "Synthesis", title: "Concentric Dopant Segregation in CVD-Grown N-Doped Graphene Single Crystals", authors: "Lin, J., Tay, R. Y., Li, H., Jing, L., Tsang, S. H., Bolker, A., Saguy, C., Teo, E. H. T.", venue: "Appl. Surf. Sci." },
+    { year: "2018", tag: "Synthesis", title: "Concentric and Spiral Few-Layer Graphene: Growth Driven by Interfacial Nucleation vs Screw Dislocation", authors: "Tay, R. Y., Park, H. J., Lin, J., Ng, Z. K., Jing, L., Li, H., Zhu, M., Tsang, S. H., Lee, Z., Teo, E. H. T.", venue: "Chem. Mater." },
+    { year: "2018", tag: "Devices", title: "Wafer‐Scale Vertically Aligned Carbon Nanotubes Locked by In Situ Hydrogelation toward Strengthening Static and Dynamic Compressive Responses", authors: "Jing, L., Li, H., Tay, R. Y., Lin, J., Tsang, S. H., Teo, E. H. T., Tok, A. L. Y.", venue: "Macromol. Mater. Eng." },
+    { year: "2018", tag: "Coatings", title: "Super-Compressible Coaxial Carbon Nanotube@Graphene Arrays with Invariant Viscoelasticity over -100 to 500 °C in Ambient Air", authors: "Li, H., Jing, L., Liu, W., Lin, J., Tay, R. Y., Tsang, S. H., Teo, E. H. T., Tok, A. L. Y.", venue: "ACS Appl. Mater. Interfaces" },
+    { year: "2018", tag: "Energy", title: "Scalable Production of Few-Layer Boron Sheets by Liquid-Phase Exfoliation and Their Superior Supercapacitive Performance", authors: "Li, H., Jing, L., Liu, W., Lin, J., Tay, R. Y., Tsang, S. H., Teo, E. H. T.", venue: "ACS Nano" },
+    { year: "2018", tag: "Synthesis", title: "Smoothening of Wrinkles in CVD-Grown Hexagonal Boron Nitride Films", authors: "Lin, J., Tay, R. Y., Li, H., Jing, L., Tsang, S. H., Wang, H., Zhu, M., McCulloch, D. G., Teo, E. H. T.", venue: "Nanoscale" },
+    { year: "2017", tag: "Thermal", title: "Flexible Thermal Rectifier Based on Macroscopic PDMS@Graphite Composite Film with Asymmetric Cone-Shape Interfaces", authors: "Chen, B., Pawlik, M., Tay, R. Y., Zhu, M., Loeblein, M., Tsang, S. H., Teo, E. H. T.", venue: "Carbon" },
+    { year: "2017", tag: "Quantum", title: "Localized Emission From Laser-Irradiated Defects in 2D Hexagonal Boron Nitride", authors: "Hou, S., Birowosuto, M. D., Umar, S., Anicet, M. A., Tay, R. Y., Coquet, P., Tay, B. K., Wang, H., Teo, E. H. T.", venue: "2D Mater." },
+    { year: "2017", tag: "Coatings", title: "Multifunctional and Highly Compressive Cross-Linker-Free Sponge Based on Reduced Graphene Oxide and Boron Nitride Nanosheets", authors: "Li, H., Jing, L., Tay, R. Y., Tsang, S. H., Lin, J., Zhu, M., Leong, F. N., Teo, E. H. T.", venue: "Chem. Eng. J." },
+    { year: "2017", tag: "Devices", title: "Tuning Electro-Optic Susceptibility via Strain Engineering in Artificial PZT Multilayer Films for High-Performance Broadband Modulator", authors: "Zhu, M., Du, Z., Li, H., Chen, B. S., Jing, L., Tay, R. Y., Lin, J., Tsang, S. H., Teo, E. H. T.", venue: "Appl. Surf. Sci." },
+    { year: "2017", tag: "Coatings", title: "Biocompatible Hydroxylated Boron Nitride Nanosheets/Poly(vinyl alcohol) Interpenetrating Hydrogels with Enhanced Mechanical and Thermal Responses", authors: "Jing, L., Li, H., Tay, R. Y., Sun, B., Tsang, S. H., Cometto, O., Lin, J., Teo, E. H. T., Tok, A. L. Y.", venue: "ACS Nano" },
+    { year: "2017", tag: "Synthesis", title: "Composition-Controlled Synthesis and Tunable Optical Properties of Ternary Boron Carbonitride Nanotubes", authors: "Li, H., Tay, R. Y., Tsang, S. H., Jing, L., Zhu, M., Leong, F. N., Teo, E. H. T.", venue: "RSC Adv." },
+    { year: "2017", tag: "Thermal", title: "Thermal Conductivity Enhancement of Coaxial Carbon@Boron Nitride Nanotube Arrays", authors: "Jing, L., Samani, M. K., Liu, B., Li, H., Tay, R. Y., Tsang, S. H., Cometto, O., Nylander, A., Liu, J., Teo, E. H. T., Tok, A. L. Y.", venue: "ACS Appl. Mater. Interfaces" },
+    { year: "2017", tag: "Devices", title: "Direct Observation of Indium Conductive Filaments in Transparent, Flexible, and Transferable Resistive Switching Memory", authors: "Qian, K., Tay, R. Y., Lin, M.-F., Chen, J., Li, H., Lin, J., Wang, J., Cai, G., Nguyen, V. C., Teo, E. H. T., Chen, T., Lee, P. S.", venue: "ACS Nano" },
+    { year: "2016", tag: "Synthesis", title: "Probing the Atomic Structures of Synthetic Monolayer and Bilayer Hexagonal Boron Nitride Using Electron Microscopy", authors: "Tay, R. Y., Lin, J., Tsang, S. H., McCulloch, D. G., Teo, E. H. T.", venue: "Appl. Microsc." },
+    { year: "2016", tag: "Thermal", title: "Coaxial Carbon@Boron Nitride Nanotube Arrays with Enhanced Thermal Stability and Compressive Mechanical Properties", authors: "Jing, L., Tay, R. Y., Li, H., Tsang, S. H., Huang, J., Tan, D., Zhang, B., Teo, E. H. T., Tok, A. L. Y.", venue: "Nanoscale" },
+    { year: "2016", tag: "Synthesis", title: "Trimethylamine Borane: A New Single-Source Precursor for Monolayer h-BN Single Crystals and h-BCN Thin Films", authors: "Tay, R. Y., Li, H., Tsang, S. H., Zhu, M., Loeblein, M., Jing, L., Leong, F. N., Teo, E. H. T.", venue: "Chem. Mater." },
+    { year: "2016", tag: "Energy", title: "Paper-Based All-Solid-State Flexible Micro-Supercapacitors with Ultra-High Rate and Rapid Frequency Response Capabilities", authors: "Liu, W., Lu, C., Li, H., Tay, R. Y., Sun, L., Wang, X., Chow, W. L., Wang, X., Tay, B. K., Chen, Z., Yan, J., Feng, K., Lui, G., Tjandra, R., Rasenthiram, L., Chiu, G., Yu, A.", venue: "J. Mater. Chem. A" },
+    { year: "2016", tag: "Devices", title: "Hexagonal Boron Nitride Thin Film for Flexible Resistive Memory Applications", authors: "Qian, K., Tay, R. Y., Nguyen, V. C., Wang, J., Cai, G., Chen, T., Teo, E. H. T., Lee, P. S.", venue: "Adv. Funct. Mater." },
+    { year: "2015", tag: "Synthesis", title: "Synthesis of Aligned Symmetrical Multifaceted Monolayer Hexagonal Boron Nitride Single Crystals on Resolidified Copper", authors: "Tay, R. Y., Park, H. J., Ryu, G. H., Tan, D., Tsang, S. H., Li, H., Liu, W., Teo, E. H. T., Lee, Z., Yeshayahu, L., Ruoff, R. S.", venue: "Nanoscale" },
+    { year: "2015", tag: "Synthesis", title: "Facile Synthesis of Millimeter-Scale Vertically Aligned Boron Nitride Nanotube Forests by Template-Assisted Chemical Vapor Deposition", authors: "Tay, R. Y., Li, H., Tsang, S. H., Jing, L., Tan, D., Wei, M., Teo, E. H. T.", venue: "Chem. Mater." },
+    { year: "2015", tag: "Quantum", title: "Controllable Synthesis of Highly Luminescent Boron Nitride Quantum Dots", authors: "Li, H., Tay, R. Y., Tsang, S. H., Teo, E. H. T.", venue: "Small" },
+    { year: "2015", tag: "Devices", title: "A Wafer-Scale Graphene and Ferroelectric Multilayer for Flexible and Fast-Switched Modulation Applications", authors: "Zhu, M., Wu, J., Du, Z., Tay, R. Y., Li, H., Ozyilmaz, B., Teo, E. H. T.", venue: "Nanoscale" },
+    { year: "2015", tag: "Energy", title: "High-Performance Microsupercapacitors Based on Two-Dimensional Graphene/Manganese Dioxide/Silver Nanowire Ternary Hybrid Film", authors: "Liu, W., Lu, C., Wang, X., Tay, R. Y., Tay, B. K.", venue: "ACS Nano" },
+    { year: "2015", tag: "Energy", title: "Reduced Graphene Oxide/Boron Nitride Composite Film as a Novel Binder-Free Anode for Lithium Ion Batteries with Enhanced Performances", authors: "Li, H., Tay, R. Y., Tsang, S. H., Liu, W., Teo, E. H. T.", venue: "Electrochim. Acta" },
+    { year: "2015", tag: "Synthesis", title: "Direct Growth of Nanocrystalline Hexagonal Boron Nitride Films on Dielectric Substrates", authors: "Tay, R. Y., Tsang, S. H., Loeblein, M., Chow, W. L., Loh, G. C., Toh, J. W., Ang, S. L., Teo, E. H. T.", venue: "Appl. Phys. Lett." },
+    { year: "2014", tag: "Synthesis", title: "Band Gap Effects of Hexagonal Boron Nitride Using Oxygen Plasma", authors: "Singh, R. S., Tay, R. Y., Chow, W. L., Tsang, S. H., Mallick, G., Teo, E. H. T.", venue: "Appl. Phys. Lett." },
+    { year: "2014", tag: "Synthesis", title: "Configurable Three-Dimensional Boron Nitride–Carbon Architecture and its Tunable Electronic Behavior with Stable Thermal Performances", authors: "Loeblein, M., Tay, R. Y., Tsang, S. H., Ng, W. B., Teo, E. H. T.", venue: "Small" },
+    { year: "2014", tag: "Synthesis", title: "Growth of Large Single-Crystalline Two-Dimensional Boron Nitride Hexagons on Electropolished Copper", authors: "Tay, R. Y., Griep, M. H., Mallick, G., Tsang, S. H., Singh, R. S., Tumlin, T., Teo, E. H. T., Karna, S. P.", venue: "Nano Lett." },
+    { year: "2014", tag: "Synthesis", title: "A Systematic Study of the Atmospheric Pressure Growth of Large-Area Hexagonal Crystalline Boron Nitride Film", authors: "Tay, R. Y., Wang, X., Loh, G. C., Singh, R. S., Li, H., Mallick, G., Teo, E. H. T.", venue: "J. Mater. Chem. C" },
+  ];
+
+  function renderPubs(filter = "highlights") {
+    const list = document.getElementById("pubList");
+    const filtered = filter === "all"
+      ? pubs
+      : filter === "highlights"
+        ? pubs.filter(p => p.highlight)
+        : filter === "earlier"
+          ? pubs.filter(p => parseInt(p.year) <= 2021)
+          : pubs.filter(p => p.year === filter);
+    list.innerHTML = filtered.map(p => `
+      <div class="pub-row">
+        <div class="pub-year">${p.year}</div>
+        <div class="pub-tag">${p.tag}</div>
+        <div>
+          <div class="pub-title">${p.title}</div>
+          <div class="pub-authors">${p.authors}</div>
+        </div>
+        <div class="pub-venue">${p.venue}</div>
+        <div class="pub-link">PDF ↗</div>
+      </div>
+    `).join("");
+    document.getElementById("pubCount").textContent = `${filtered.length} paper${filtered.length === 1 ? "" : "s"}`;
+  }
+  renderPubs();
+  document.querySelectorAll(".pub-filter button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".pub-filter button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderPubs(btn.dataset.f);
+    });
+  });
+
+  // People
+  const postdocs = [
+    { initials: "SH", name: "Shiyong Huang", role: "CVD · Thin Films · Coatings", photo: "assets/shiyong-huang.jpg" },
+    { initials: "BK", name: "Bingyuan Ke", role: "Energy Storage · Thin Film Batteries", photo: "assets/bingyuan-ke.jpg" },
+  ];
+  const phds = [
+    { initials: "RW", name: "Ruopu Wu", role: "2D Synthesis · Electrocatalysis", photo: "assets/ruopu-wu.jpg" },
+    { initials: "JL", name: "Jialu Li", role: "Energy Storage · Machine Learning", photo: "assets/jialu-li.jpg" },
+    { initials: "LJ", name: "Junan Aren Lim", role: "CVD · Coatings · Neuromorphic Computing", photo: "assets/junan-aren-lim.jpg" },
+    { initials: "TH", name: "Tobias Haposan", role: "CVD · Quantum Emitters", photo: "assets/tobias-haposan.jpg" },
+    { initials: "JG", name: "Jiale Guo", role: "Nanocomposites · EM Absorption", photo: "assets/jiale-guo.jpg" },
+    { initials: "JW", name: "Jian Wang", role: "Thermal Management · EM Absorption", photo: "assets/jian-wang.jpg" },
+    { initials: "YW", name: "Ying Wang", role: "High-Entropy Alloys · Electrocatalysis", photo: "assets/ying-wang.jpg" },
+  ];
+  const alumni = [
+    { initials: "QH", name: "Qingqing He", role: "Alumna" },
+    { initials: "NW", name: "Nanyang Wang", role: "Alumna" },
+    { initials: "YZ", name: "Yingyue Zhang", role: "Alumna" },
+    { initials: "WS", name: "Wenfeng Sun", role: "Alumnus" },
+  ];
+  function renderPeople(id, list) {
+    const isAlumni = id === 'alumni';
+    document.getElementById(id).innerHTML = list.map(p => isAlumni ? `
+      <div class="person-card alumnus">
+        <div class="person-name">${p.name}</div>
+        <div class="person-role">${p.role}</div>
+      </div>
+    ` : `
+      <div class="person-card">
+        <div class="person-photo"${p.photo ? ` style="background-image:url('${p.photo}');background-size:cover;background-position:center top;"` : ''}>${p.photo ? '' : `<span class="initials">${p.initials}</span>`}</div>
+        <div class="person-name">${p.name}</div>
+        <div class="person-role">${p.role}</div>
+      </div>
+    `).join("");
+  }
+  renderPeople("postdocs", postdocs);
+  renderPeople("phds", phds);
+  renderPeople("alumni", alumni);
+
+  // ============ NEWS / ARCHIVE ============
+  // Add new updates to the top of this list. Date format: "YYYY.MM.DD".
+  // Optional fields: photos: ["path1", "path2", ...]
+  const newsItems = [
+    { date: "2026.04.20", cat: "Event", text: "NTI-NTU Corporate Laboratory Opening Ceremony, with Dr Tan See Leng — Minister for Manpower and Minister-in-charge of Energy and Science & Technology, Ministry of Trade and Industry — as Guest-of-Honour. Thank you to the team for their involvement in making the event a success.", photos: ["assets/news/nti-ntu-team.jpg", "assets/news/nti-ntu-plaque.jpg"] },
+    { date: "2026.04.18", cat: "Publication", text: "Congratulations to Wenwen Liu and team on their new paper in <i>J. Mater. Chem. A</i> on stimuli-responsive material-based smart supercapacitors.", photos: ["assets/news/jmca-stimuli-sc.png"] },
+    { date: "2026.03.22", cat: "Publication", text: "Congratulations to Jian Wang and team on their new paper in <i>Adv. Funct. Mater.</i> on tremella-inspired wrinkled 1T-MoS₂@BN for thermal management and microwave absorption.", photos: ["assets/news/tremella-mos2bn.png"] },
+    { date: "2026.02.10", cat: "Publication", text: "Congratulations to Wenwen Liu and team on their new paper in <i>Nano Res.</i> on engineering high-entropy alloys for high-performance Zn-air batteries.", photos: ["assets/news/hea-zn-air.png"] },
+    { date: "", sortDate: "2025.07.02", cat: "Group", text: "<b>New members joining the group:</b><ul class=\"news-list\"><li>Wang Ying — PhD student, <span style='color:var(--accent)'>School of EEE</span> (Jan 2026)</li><li>Ke Bingyuan — Research Fellow, <i>NTI-NTU Corplab</i> (Oct 2025)</li><li>Wang Jian — PhD student, <i>CSC</i> (Sep 2025)</li><li>Guo Jiale — PhD student, <i>CSC</i> (Sep 2025)</li><li>Lim Junan Aren — PhD student, <i>NDGP Award</i> (Aug 2025)</li><li>Tobias Haposan — PhD student, <i>NTI-NTU Corplab Scholarship</i> (Aug 2025)</li><li>Huang Shiyong — Senior Research Scientist, <i>TL@NTU</i> (Jul 2025)</li><li>Li Jialu — PhD student, <i>NTU Research Scholarship</i> (Jan 2025)</li></ul>", photos: [], members: "<b>New members joining the group:</b><ul class=\"news-list\"><li>Wang Ying — PhD student, <span style='color:var(--accent)'>School of EEE</span> (Jan 2026)</li><li>Ke Bingyuan — Research Fellow, <i>NTI-NTU Corplab</i> (Oct 2025)</li><li>Wang Jian — PhD student, recipient of the <i>China Scholarship Council</i> (Sep 2025)</li><li>Guo Jiale — PhD student, recipient of the <i>China Scholarship Council</i> (Sep 2025)</li><li>Lim Junan Aren — PhD student, recipient of the <i>NDGP Award</i> (Aug 2025)</li><li>Tobias Haposan — PhD student, recipient of the <i>NTI-NTU Corplab Scholarship</i> (Aug 2025)</li><li>Huang Shiyong — Senior Research Scientist, <i>TL@NTU</i> (Jul 2025)</li><li>Li Jialu — PhD student, recipient of the <i>NTU Research Scholarship</i> (Jan 2025)</li><li>He Qingqing — Research Fellow, <span style='color:var(--accent)'>School of EEE</span> (Nov 2024)</li><li>Wang Nanyang — Research Fellow, <span style='color:var(--accent)'>NTI-NTU Corplab</span> (Oct 2024)</li><li>Sun Wenfeng — PhD student, recipient of the <i>China Scholarship Council</i> (Sep 2024)</li><li>Zhang Yingyue — PhD student, recipient of the <i>China Scholarship Council</i> (Sep 2024)</li><li>Wu Ruopu — PhD student, recipient of the <i>NTU Research Scholarship</i> (Aug 2023)</li><li>Liu Wenwen — Senior Research Fellow, <span style='color:var(--accent)'>School of EEE</span> (Sep 2023)</li></ul>" },
+    { date: "2025.11.14", cat: "Publication", text: "Congratulations to Ruopu Wu and team on their new paper in <i>ACS Appl. Electron. Mater.</i> on gallic acid-hybridized antioxidant MXene ink for printable electronic devices.", photos: ["assets/news/mxene-gallic.png"] },
+    { date: "2025.07.01", cat: "Awards", text: "Congratulations to Roland Yingjie Tay on receiving the <b>EEE Year 1&amp;2 Teaching Excellence Award</b> and the <b>Early Career Teaching Excellence Award</b>.", photos: ["assets/news/teaching-excellence-2025.jpg"] },
+    { date: "2024.06.01", cat: "Publication", text: "Congratulations to Wenwen Liu and team on their review in <i>Nanoscale</i> on high-performance in-plane zinc-ion hybrid micro-supercapacitors — featured in the <i>Nanoscale 2024 Emerging Investigators</i> collection.", photos: ["assets/news/zinc-microsupercap.png"] },
+    { date: "2023.10.01", cat: "Publication", text: "Congratulations to Roland Yingjie Tay and team on their review in <i>Nano Today</i> on advanced nano boron nitride architectures: synthesis, properties and emerging applications.", photos: ["assets/news/bn-architectures.png"] },
+  ];
+
+  // Sort newest first by date (use sortDate if date is blank)
+  newsItems.sort((a, b) => (b.sortDate || b.date).localeCompare(a.sortDate || a.date));
+
+  function renderNewsGrid() {
+    const grid = document.getElementById("newsGrid");
+    grid.innerHTML = newsItems.slice(0, 6).map((n, idx) => {
+      const hasPhotos = n.photos && n.photos.length > 0;
+      const cover = hasPhotos
+        ? `<div class="news-cover" style="background-image:url('${n.photos[0]}')"><div class="news-cover-tag">${n.photos.length} photo${n.photos.length>1?'s':''}</div></div>`
+        : '';
+      return `
+      <div class="news-card${hasPhotos ? ' has-photos' : ''}" data-idx="${idx}">
+        ${cover}
+        <div class="news-meta">
+          <span class="news-date">${n.date || ''}</span>
+          <span class="news-cat">${n.cat}</span>
+        </div>
+        <div class="news-title">${n.text}</div>
+      </div>
+      `;
+    }).join("");
+    document.getElementById("newsTotal").textContent = String(newsItems.length).padStart(2, '0');
+    grid.querySelectorAll('.news-card.has-photos').forEach(card => {
+      card.addEventListener('click', () => openPhotoView(parseInt(card.dataset.idx)));
+    });
+  }
+
+  function renderArchive() {
+    const body = document.getElementById("archiveBody");
+    // Group by year
+    const byYear = {};
+    newsItems.forEach((n, idx) => {
+      const y = (n.sortDate || n.date).split('.')[0];
+      (byYear[y] = byYear[y] || []).push({ ...n, _idx: idx, text: n.members || n.text });
+    });
+    const years = Object.keys(byYear).sort((a, b) => b.localeCompare(a));
+    body.innerHTML = years.map(y => `
+      <div class="archive-year">
+        <div class="archive-year-label">${y} · ${byYear[y].length} ${byYear[y].length === 1 ? 'entry' : 'entries'}</div>
+        ${byYear[y].map(n => {
+          const hasPhotos = n.photos && n.photos.length > 0;
+          return `
+          <div class="archive-row${hasPhotos ? ' has-photos' : ''}" ${hasPhotos ? `data-idx="${n._idx}"` : ''}>
+            <div class="archive-date">${n.date || ''}</div>
+            <div class="archive-cat">${n.cat}${hasPhotos ? ` · <span class="archive-photo-tag">${n.photos.length} photo${n.photos.length>1?'s':''}</span>` : ''}</div>
+            <div class="archive-text">${n.text}</div>
+          </div>
+          `;
+        }).join("")}
+      </div>
+    `).join("");
+    body.querySelectorAll('.archive-row.has-photos').forEach(row => {
+      row.addEventListener('click', () => openPhotoView(parseInt(row.dataset.idx)));
+    });
+  }
+
+  renderNewsGrid();
+  renderArchive();
+
+  const modal = document.getElementById("archiveModal");
+  document.getElementById("openArchive").addEventListener("click", () => {
+    modal.classList.add("open");
+    modal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  });
+  function closeArchive() {
+    modal.classList.remove("open");
+    modal.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+  }
+  document.getElementById("closeArchive").addEventListener("click", closeArchive);
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) closeArchive();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && modal.classList.contains("open")) closeArchive();
+  });
+
+  // ============ PHOTO VIEWER ============
+  const photoView = document.getElementById("photoView");
+  const photoStage = document.getElementById("photoStage");
+  const photoDateEl = document.getElementById("photoDate");
+  const photoCountEl = document.getElementById("photoCount");
+  const photoCaptionEl = document.getElementById("photoCaption");
+  let currentNewsIdx = -1;
+  let currentPhotoIdx = 0;
+
+  function openPhotoView(idx) {
+    currentNewsIdx = idx;
+    currentPhotoIdx = 0;
+    renderPhoto();
+    photoView.classList.add("open");
+    photoView.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  }
+  function renderPhoto() {
+    const item = newsItems[currentNewsIdx];
+    if (!item || !item.photos) return;
+    const total = item.photos.length;
+    const src = item.photos[currentPhotoIdx];
+    photoStage.innerHTML = `<img src="${src}" alt="">`;
+    photoDateEl.textContent = `${item.date} · ${item.cat}`;
+    photoCountEl.textContent = `${currentPhotoIdx + 1} / ${total}`;
+    photoCaptionEl.innerHTML = item.text;
+    document.getElementById("photoPrev").style.visibility = total > 1 ? "visible" : "hidden";
+    document.getElementById("photoNext").style.visibility = total > 1 ? "visible" : "hidden";
+  }
+  function closePhoto() {
+    photoView.classList.remove("open");
+    photoView.setAttribute("aria-hidden", "true");
+    if (!modal.classList.contains("open")) document.body.style.overflow = "";
+  }
+  function nextPhoto(d) {
+    const item = newsItems[currentNewsIdx];
+    if (!item || !item.photos) return;
+    const total = item.photos.length;
+    currentPhotoIdx = (currentPhotoIdx + d + total) % total;
+    renderPhoto();
+  }
+  document.getElementById("photoClose").addEventListener("click", closePhoto);
+  document.getElementById("photoPrev").addEventListener("click", () => nextPhoto(-1));
+  document.getElementById("photoNext").addEventListener("click", () => nextPhoto(1));
+  photoView.addEventListener("click", (e) => { if (e.target === photoView) closePhoto(); });
+  document.addEventListener("keydown", (e) => {
+    if (!photoView.classList.contains("open")) return;
+    if (e.key === "Escape") closePhoto();
+    else if (e.key === "ArrowLeft") nextPhoto(-1);
+    else if (e.key === "ArrowRight") nextPhoto(1);
+  });
+</script>
+</body>
+</html>

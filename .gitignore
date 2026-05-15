@@ -1,0 +1,16 @@
+# OS
+.DS_Store
+
+# Raw working files — not part of the published site
+uploads/
+scraps/
+
+# Vercel CLI artifacts
+.vercel/
+
+# Editor / runtime
+*.log
+node_modules/
+.env
+.env.local
+.env.*.local
