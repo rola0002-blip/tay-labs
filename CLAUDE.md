@@ -1,6 +1,12 @@
 # Tay Labs — Group Website
 
-Single-page research group website for the Tay Lab (Roland Yingjie Tay, NTU). One file: **`Tay Labs.html`**.
+Single-page research group website for the Tay Lab (Roland Yingjie Tay, NTU). The canonical source of truth is the Claude Design project **"Group Website"** (file `Tay Labs.html`) at https://claude.ai/design/p/019de2b0-ed7e-7033-bce0-a889458907f0. The repo serves the synced copy as **`index.html`**.
+
+## Deployment & sync
+- **Source of truth:** the Claude Design project above. Roland edits the site there.
+- A daily scheduled task (**"design-site-sync"**, ~7:48 AM, Claude Code desktop app) exports the design (Share → Project HTML → `.zip` archive), updates `index.html` + any new `assets/`, commits, and pushes to `origin main`.
+- Push to `main` on https://github.com/rola0002-blip/tay-labs auto-deploys via Vercel (project **"tay-labs"**) to https://tay-labs.vercel.app.
+- Manual edits to `index.html` will be overwritten by the next sync — make content edits in Claude Design instead. Local uncommitted changes cause the sync to stop and report rather than overwrite.
 
 ## Aesthetic / system
 - Industrial / SpaceX-Palantir feel: near-black background, off-white text, **single amber accent** (`oklch(0.78 0.14 60)`).
