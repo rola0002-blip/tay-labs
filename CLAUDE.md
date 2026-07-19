@@ -5,7 +5,8 @@ Single-page research group website for the Tay Lab (Roland Yingjie Tay, NTU). Th
 ## Deployment & sync
 - **Source of truth:** the Claude Design project above. Roland edits the site there.
 - A daily scheduled task (**"design-site-sync"**, ~7:48 AM, Claude Code desktop app) exports the design (Share → Project HTML → `.zip` archive), updates `index.html` + any new `assets/`, commits, and pushes to `origin main`.
-- Push to `main` on https://github.com/rola0002-blip/tay-labs auto-deploys via Vercel (project **"tay-labs"**) to https://tay-labs.vercel.app.
+- Push to `main` on https://github.com/rola0002-blip/tay-labs auto-deploys via Vercel (project **"tay-labs"**). Primary URL: **https://taylabs.org** (custom domain; www.taylabs.org 308-redirects to the apex); https://tay-labs.vercel.app remains as an alias.
+- DNS is on Cloudflare (zone **taylabs.org**): `@` and `www` are both `CNAME → de76cb36890dfca0.vercel-dns-017.com`, **DNS only / grey cloud** — never switch them to proxied (causes redirect loops).
 - Manual edits to `index.html` will be overwritten by the next sync — make content edits in Claude Design instead. Local uncommitted changes cause the sync to stop and report rather than overwrite.
 
 ## Aesthetic / system
