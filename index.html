@@ -950,7 +950,7 @@
 <section class="mission" style="padding: 80px 40px;" data-screen-label="Stats">
   <div class="mission-grid">
     <div class="stat">
-      <div class="stat-num">55</div>
+      <div class="stat-num">56</div>
       <div class="stat-label">Peer-reviewed publications</div>
     </div>
     <div class="stat">
@@ -1064,7 +1064,7 @@
     <div class="section-num"><b>02</b> / PUBLICATIONS</div>
     <div>
       <h2 class="section-title">Selected <b>publications</b></h2>
-      <p class="section-lead">Highlights show recent papers led by the group. Use the filters to browse all 55 publications by year.</p>
+      <p class="section-lead">Highlights show recent papers led by the group. Use the filters to browse all 56 publications by year.</p>
     </div>
   </div>
 
@@ -1327,6 +1327,7 @@ Singapore 639798</a>
 <script>
   // Publications data — from R. Y. Tay full reference list
   const pubs = [
+    { year: "2026", tag: "Thermal", highlight: true, title: "BNNT Interfacial Engineering Enables Impedance Matching for Thermally Conductive Microwave Absorbers", authors: "Wang, J., Ng, Z., Zhao, T., Wu, R., Sun, X., Liu, W., Fu, Z., Liu, L., Tay, R. Y., Yang, J.-Y.", venue: "Adv. Funct. Mater." },
     { year: "2026", tag: "Energy", highlight: true, title: "Stimuli-Responsive Material-Based Smart Supercapacitors: Design, Progress, and Perspectives", authors: "Liu, W., Li, H., Bekyarova, E., Tay, R. Y., Yu, A.", venue: "J. Mater. Chem. A" },
     { year: "2026", tag: "Thermal", highlight: true, title: "Tremella-Inspired Wrinkled 1T-MoS₂@BN for Efficient Thermal Management and Microwave Absorption", authors: "Wang, J., Zhao, T., Gao, K., Li, Z., Yin, X., Yu, H., Fu, Z., Dong, J., Xiang, G., Liu, L., Tay, R. Y., Yang, J.-Y.", venue: "Adv. Funct. Mater." },
     { year: "2026", tag: "Energy", highlight: true, title: "Engineering of High Entropy Alloys for High-Performance Zn-Air Batteries: Design, Progress, and Perspectives", authors: "Liu, W., Li, H., Wu, R., Li, J., Tay, R. Y.", venue: "Nano Res." },
@@ -1426,11 +1427,11 @@ Singapore 639798</a>
     { initials: "JL", name: "Jialu Li", role: "Energy Storage · Machine Learning", photo: "assets/jialu-li.jpg" },
     { initials: "LJ", name: "Junan Aren Lim", role: "CVD · Coatings · Neuromorphic Computing", photo: "assets/junan-aren-lim.jpg" },
     { initials: "TH", name: "Tobias Haposan", role: "CVD · Quantum Emitters", photo: "assets/tobias-haposan.jpg" },
-    { initials: "JG", name: "Jiale Guo", role: "Nanocomposites · EM Absorption", photo: "assets/jiale-guo.jpg" },
-    { initials: "JW", name: "Jian Wang", role: "Thermal Management · EM Absorption", photo: "assets/jian-wang.jpg" },
     { initials: "YW", name: "Ying Wang", role: "Nanocomposites · Electrocatalysis", photo: "assets/ying-wang.jpg" },
   ];
   const alumni = [
+    { initials: "JG", name: "Jiale Guo", role: "Alumnus" },
+    { initials: "JW", name: "Jian Wang", role: "Alumnus" },
     { initials: "QH", name: "Qingqing He", role: "Alumna" },
     { initials: "NW", name: "Nanyang Wang", role: "Alumna" },
     { initials: "YZ", name: "Yingyue Zhang", role: "Alumna" },
@@ -1459,6 +1460,9 @@ Singapore 639798</a>
   // Add new updates to the top of this list. Date format: "YYYY.MM.DD".
   // Optional fields: photos: ["path1", "path2", ...]
   const newsItems = [
+    { date: "2026.11.30", cat: "Publication", text: "Congratulations to Jian Wang and team on their new paper in <i>Adv. Funct. Mater.</i> on BNNT interfacial engineering for thermally conductive microwave absorbers.", photos: ["assets/news/bnnt-microwave-absorber.jpg"] },
+    { date: "2026.10.24", cat: "Event", text: "The group presented its work on energy storage and thermal management at <b>ICAFMT 2026</b> (International Conference on Advanced Functional Materials and Technologies), held in Dongguan, China on 24–25 October 2026.", photos: ["assets/news/icafmt-2026-welcome.jpg", "assets/news/icafmt-2026-auditorium.jpg", "assets/news/icafmt-2026-dimst.jpg"] },
+    { date: "2026.10.05", cat: "Event", text: "Junan Aren Lim presented our work on hBN coatings for space applications at <b>ISMSE 2026</b> (17th International Symposium on Materials in the Space Environment), held in Bordeaux, France on 5–9 October 2026.", photos: ["assets/news/ismse-2026-talk.jpg", "assets/news/ismse-2026-podium.jpg", "assets/news/ismse-2026-bordeaux.jpg"] },
     { date: "2026.08.29", cat: "Group", text: "<b>Farewell to Wang Jian and Guo Jiale, who complete their one-year exchange with the group under the <i>China Scholarship Council</i>. Both had an outstanding year in the lab with excellent research output. Thank you both for everything you contributed here. We wish you every success ahead, and we will meet again!</b>", photos: ["assets/news/csc-farewell-durian.jpg", "assets/news/csc-farewell-eee-1.jpg", "assets/news/csc-farewell-eee-2.jpg", "assets/news/csc-farewell-dinner.jpg", "assets/news/csc-farewell-ubin.jpg", "assets/news/csc-farewell-cycling.jpg", "assets/news/csc-farewell-paintball.jpg"] },
     { date: "2026.06.24", cat: "Event", text: "Group members presented their work at <b>AEFM 2026</b> (6th Advanced Epitaxy for Free Standing Membranes and 2D Materials), held at NTU @ one-north on 24–26 June 2026.", photos: ["assets/news/aefm-2026.jpg"] },
     { date: "2026.04.20", cat: "Event", text: "NTI-NTU Corporate Laboratory Opening Ceremony, with Dr Tan See Leng — Minister for Manpower and Minister-in-charge of Energy and Science & Technology, Ministry of Trade and Industry — as Guest-of-Honour. Thank you to the team for their involvement in making the event a success.", photos: ["assets/news/nti-ntu-team.jpg", "assets/news/nti-ntu-plaque.jpg"] },
