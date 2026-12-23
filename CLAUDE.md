@@ -1,10 +1,10 @@
 # Tay Labs — Group Website
 
-Single-page research group website for the Tay Lab (Roland Yingjie Tay, NTU). The canonical source of truth is the Claude Design project **"Group Website"** (file `Tay Labs.html`) at https://claude.ai/design/p/019de2b0-ed7e-7033-bce0-a889458907f0. The repo serves the synced copy as **`index.html`**.
+Single-page research group website for the Tay Lab (Roland Yingjie Tay, NTU). The canonical source of truth is the Claude Design project **"Group Website"** (file `Tay Labs.html`) at https://claude.ai/artifact/BZUgwMjpXSPpHo5krmNd4D (the old `claude.ai/design/p/019de2b0-…` link redirects there). The repo serves the synced copy as **`index.html`**.
 
 ## Deployment & sync
 - **Source of truth:** the Claude Design project above. Roland edits the site there.
-- A daily scheduled task (**"design-site-sync"**, ~7:48 AM, Claude Code desktop app) exports the design (Share → Project HTML → `.zip` archive), updates `index.html` + any new `assets/`, commits, and pushes to `origin main`.
+- Sync is on demand: Roland types **`/design-site-sync`** in Claude Code. It reads the design artifact's files, updates `index.html` + any new `assets/`, commits, pushes to `origin main`, and checks the live site. The old scheduled task of the same name is off.
 - Push to `main` on https://github.com/rola0002-blip/tay-labs auto-deploys via Vercel (project **"tay-labs"**). Primary URL: **https://taylabs.org** (custom domain; www.taylabs.org 308-redirects to the apex); https://tay-labs.vercel.app remains as an alias.
 - DNS is on Cloudflare (zone **taylabs.org**): `@` and `www` are both `CNAME → de76cb36890dfca0.vercel-dns-017.com`, **DNS only / grey cloud** — never switch them to proxied (causes redirect loops).
 - Manual edits to `index.html` will be overwritten by the next sync — make content edits in Claude Design instead. Local uncommitted changes cause the sync to stop and report rather than overwrite.
